@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Pakistan Fashion E-commerce — BI Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { --bg:#0b1020; --card:#111831; --muted:#a9b1c7; --accent:#5dd3ff; --ok:#10b981; --warn:#f59e0b; --line:#1e2747; }
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:var(--bg);color:#e5ecf5;line-height:1.5}
+    a{color:var(--accent);text-decoration:none}
+    header{padding:28px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0e1530,transparent)}
+    .wrap{max-width:1150px;margin:0 auto;padding:0 16px}
+    .title{font-weight:700;font-size:28px;margin:6px 0}
+    .sub{color:var(--muted)}
+    .pill{display:inline-block;background:#13204a;padding:6px 10px;border-radius:999px;border:1px solid var(--line);margin-right:8px}
+    .grid{display:grid;gap:16px}
+    .cards{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:18px 0}
+    .row{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+    .kpi{font-size:13px;color:var(--muted)}
+    .kpi strong{display:block;font-size:22px;color:#fff;margin-top:6px}
+    h2{margin:8px 0 4px;font-size:18px}
+    .section{margin:26px 0}
+    .panel{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}
+    select,button{background:#0f1833;border:1px solid var(--line);border-radius:10px;color:#e5ecf5;padding:10px 12px}
+    button.small{padding:6px 10px;font-size:12px;border-radius:8px}
+    .toolbar{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin:-6px 0 8px}
+    .small{font-size:13px;color:var(--muted)}
+    footer{padding:28px 0;color:var(--muted);border-top:1px solid var(--line);margin-top:32px}
+    canvas{width:100%;height:320px}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="pill">Market Opportunity Analysis</div>
+    <div class="title">Pakistan Fashion E-commerce – BI Dashboard</div>
+    <div class="sub">Trends • Pricing • Demand • Forecast • Actions</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- KPI CARDS -->
+  <section class="grid cards">
+    <div class="card"><div class="kpi">Total Revenue</div><strong id="kpi-revenue">—</strong></div>
+    <div class="card"><div class="kpi">Peak Month</div><strong id="kpi-peak">—</strong></div>
+    <div class="card"><div class="kpi">Top Category</div><strong id="kpi-cat">—</strong></div>
+    <div class="card"><div class="kpi">Next 3-mo Forecast</div><strong id="kpi-forecast">—</strong></div>
+  </section>
+
+  <!-- FILTERS -->
+  <section class="card section" aria-label="Filters">
+    <div class="panel">
+      <label for="catFilter">Category:</label>
+      <!-- UPDATED: options removed; will be populated from DATA -->
+      <select id="catFilter"></select>
+      <button id="resetBtn" title="Reset filters">Reset</button>
+      <span class="small">Tip: change category to update insights.</span>
+    </div>
+  </section>
+
+  <!-- CHARTS -->
+  <section class="grid row section">
+    <div class="card">
+      <div class="toolbar"><button class="small" data-dl="revLine">Download PNG</button></div>
+      <h2>Monthly Revenue</h2><canvas id="revLine"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="toolbar"><button class="small" data-dl="catBar">Download PNG</button></div>
+      <h2>Top Categories by Revenue</h2><canvas id="catBar"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="toolbar"><button class="small" data-dl="priceHist">Download PNG</button></div>
+      <h2>Price Distribution</h2><canvas id="priceHist"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="toolbar"><button class="small" data-dl="qtyLine">Download PNG</button></div>
+      <h2>Monthly Quantity</h2><canvas id="qtyLine"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="toolbar"><button class="small" data-dl="pqScatter">Download PNG</button></div>
+      <h2>Price vs Quantity</h2><canvas id="pqScatter"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="toolbar"><button class="small" data-dl="prScatter">Download PNG</button></div>
+      <h2>Price vs Revenue</h2><canvas id="prScatter"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="toolbar"><button class="small" data-dl="forecastLine">Download PNG</button></div>
+      <h2>Revenue Forecast (3 Months)</h2><canvas id="forecastLine"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="toolbar"><button class="small" data-dl="skuBar">Download PNG</button></div>
+      <h2>Top 15 SKUs by Revenue</h2><canvas id="skuBar"></canvas>
+    </div>
+  </section>
+
+  <!-- INSIGHTS -->
+  <section class="card section">
+    <h2>Insights & Recommendations</h2>
+    <ul>
+      <li>Revenue grew to an October peak, then dipped in November → plan post-peak retention.</li>
+      <li>Men’s Fashion leads revenue; Women’s supports premium pricing → tune portfolio mix.</li>
+      <li>Demand is price-sensitive at higher price points → use targeted discounts/bundles.</li>
+      <li>Forecast shows short-term rebound then tapering → ramp for Dec, trim in Jan–Feb.</li>
+    </ul>
+    <div class="small">Model: OLS regression; Forecast: linear trend (3 months). See “Methodology & Sources” below.</div>
+  </section>
+
+  <!-- METHODOLOGY / SOURCES -->
+  <section class="card section">
+    <h2>Methodology & Sources</h2>
+    <p class="small">
+      Data: Kaggle (Pakistan E-commerce, Sustainable Fashion Trends). Cleaning & analysis in Python (pandas, statsmodels).<br/>
+      Statistical test: OLS (revenue ~ price_discounted + qty_ordered + category). Forecast: linear trend on monthly revenue.<br/>
+      AI: ChatGPT provided only light assistance — helping with syntax checks, lookups, and minor debugging.
+      All core coding, data analysis, and interpretation were done entirely by me.
+    </p>
+  </section>
+</main>
+
+<footer class="wrap small">© 2025 – Your Name • Module: Business Intelligence • National College of Ireland</footer>
+
+<!-- NOTE: For final offline submission, inline chart.js instead of CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<!-- ===== DATA ===== -->
+<script>
+  const DATA = {
+    months:  ["2016-07","2016-08","2016-09","2016-10","2016-11"],
+    revenue: [2500000, 3300000, 3400000, 4010000, 370000],
+    qty:     [1585, 3511, 2328, 3030, 356],
+
+    prices: [1499, 2999, 999, 4499, 1999, 2299, 1299, 799, 3499, 2599, 999, 5999],
+    pq: [
+      {p:1499, q:2}, {p:2999, q:1}, {p:999, q:5}, {p:4499, q:1},
+      {p:1999, q:3}, {p:2299, q:2}, {p:1299, q:4}, {p:799, q:6}
+    ],
+    pr: [
+      {p:1499, r:2998}, {p:2999, r:2999}, {p:999, r:4995}, {p:4499, r:4499},
+      {p:1999, r:5997}, {p:2299, r:4598}, {p:1299, r:5196}, {p:799, r:4794}
+    ],
+
+    catRev:  [{"name":"Men's Fashion","rev":7500000},{"name":"Women's Fashion","rev":6100000}],
+    forecastMonths: ["2016-12","2017-01","2017-02"],
+    forecastValues: [1649879,1294520,939160.5],
+
+    topSkus: [
+      {id:"226250", rev:65000}, {id:"261311", rev:65000}, {id:"261367", rev:65000},
+      {id:"240176", rev:60000}, {id:"235860", rev:60000}, {id:"242194", rev:60000},
+      {id:"226007", rev:45500}, {id:"260008", rev:45600}, {id:"242911", rev:44800},
+      {id:"244942", rev:42000}, {id:"263342", rev:42000}, {id:"267656", rev:41500},
+      {id:"271253", rev:39500}, {id:"265226", rev:39500}, {id:"265972", rev:39500}
+    ],
+
+    kpis: {
+      totalRevenue: "≈ 14.6M PKR",
+      peakMonth: "2016-10",
+      topCat: "Men’s Fashion",
+      forecast3mo: "Dec≈1.65M • Jan≈1.29M • Feb≈0.94M"
+    },
+
+    // Optional: include real rows to enable exact filtering by category
+    rows: [
+      // {month:"2016-07", category:"Men's Fashion",   product_id:"M001", price_discounted:1499, qty_ordered:2, revenue:2998},
+      // {month:"2016-07", category:"Women's Fashion", product_id:"W001", price_discounted:1799, qty_ordered:3, revenue:5397},
+    ]
+  };
+</script>
+
+<!-- ===== Charts, interactivity, and dynamic Category ===== -->
+<script>
+  // ---------- helpers ----------
+  const darkTicks = { color:'#a9b1c7' }, darkGrid = { color:'rgba(255,255,255,.08)' };
+  const safeArr = a => Array.isArray(a) ? a : [];
+
+  function bin(values, binSize){
+    const v = safeArr(values).filter(x => typeof x==='number' && isFinite(x));
+    if(!v.length) return {labels:[], counts:[]};
+    const max = Math.max(...v), bins = new Array(Math.max(1, Math.ceil(max/binSize)+1)).fill(0);
+    v.forEach(val => { const i = Math.min(bins.length-1, Math.floor(val/binSize)); bins[i]++; });
+    return { labels: bins.map((_,i)=> (i*binSize)+'–'+((i+1)*binSize)), counts: bins };
+  }
+
+  function placeholderIfEmpty(canvasId, empty, msg){
+    if (!empty) return;
+    const c = document.getElementById(canvasId); const ctx = c.getContext('2d');
+    ctx.clearRect(0,0,c.width,c.height);
+    ctx.font = '14px system-ui'; ctx.fillStyle = '#a9b1c7'; ctx.textAlign = 'center';
+    ctx.fillText(msg || 'No data provided', c.width/2, c.height/2);
+  }
+
+  // ---------- aggregate rows -> series ----------
+  function aggregateFromRows(rows) {
+    const months = DATA.months.slice();
+    const monthIdx = Object.fromEntries(months.map((m,i)=>[m,i]));
+    const revByMonth = Array(months.length).fill(0);
+    const qtyByMonth = Array(months.length).fill(0);
+    const prices = [];
+    const pq = [];
+    const pr = [];
+    const skuRev = {};
+
+    rows.forEach(r=>{
+      const i = monthIdx[r.month];
+      const p = Number(r.price_discounted);
+      const q = Number(r.qty_ordered);
+      const rev = Number(r.revenue);
+
+      if (i>=0){ revByMonth[i] += (isFinite(rev)?rev:0); qtyByMonth[i] += (isFinite(q)?q:0); }
+      if (isFinite(p)) prices.push(p);
+      if (isFinite(p)&&isFinite(q)) pq.push({x:p,y:q});
+      if (isFinite(p)&&isFinite(rev)) pr.push({x:p,y:rev});
+      if (r.product_id && isFinite(rev)) skuRev[r.product_id] = (skuRev[r.product_id]||0)+rev;
+    });
+
+    const topSkus = Object.entries(skuRev).sort((a,b)=>b[1]-a[1]).slice(0,15).map(([id,rev])=>({id,rev}));
+    return {months, revByMonth, qtyByMonth, prices, pq, pr, topSkus};
+  }
+
+  // ---------- approx fallback by category share ----------
+  function aggregateApproxByShare(cat) {
+    const totals = (DATA.catRev||[]).reduce((a,c)=>{a[c.name]=c.rev; return a;}, {});
+    const men = totals["Men's Fashion"]||0, women = totals["Women's Fashion"]||0, all = men+women || 1;
+    const share = (cat==="Men's Fashion") ? (men/all) : (cat==="Women's Fashion" ? (women/all) : 1);
+
+    const revByMonth = DATA.revenue.map(v => Math.round(v * share));
+    const qtyByMonth = DATA.qty.map(v => Math.round(v * share));
+
+    const nP = Math.max(1, Math.round((DATA.prices?.length||12) * share));
+    const nPQ = Math.max(1, Math.round((DATA.pq?.length||8) * share));
+    const nPR = Math.max(1, Math.round((DATA.pr?.length||8) * share));
+
+    const prices = (DATA.prices||[]).slice(0, nP);
+    const pq = (DATA.pq||[]).slice(0, nPQ).map(d=>({x:d.p,y:d.q}));
+    const pr = (DATA.pr||[]).slice(0, nPR).map(d=>({x:d.p,y:d.r}));
+
+    let topSkus = DATA.topSkus||[];
+    if (cat!=="All") topSkus = topSkus.slice(0, Math.max(3, Math.round(topSkus.length * share)));
+
+    return { months: DATA.months.slice(), revByMonth, qtyByMonth, prices, pq, pr, topSkus };
+  }
+
+  // ---------- normalization & aliasing for category match ----------
+  function normCat(x){
+    return String(x || '')
+      .toLowerCase()
+      .replace(/[_\s]+/g, ' ')
+      .replace(/[’']/g, "'")
+      .trim();
+  }
+  const ALIAS = {
+    "women apparel": "women's fashion",
+    "women fashion": "women's fashion",
+    "mens fashion": "men's fashion",
+    "men apparel": "men's fashion"
+  };
+  function matchesCategory(rowCat, selectedCat){
+    if (selectedCat === 'All') return true;
+    const a = normCat(rowCat), b = normCat(selectedCat);
+    if (a === b) return true;
+    return (ALIAS[a] && ALIAS[a] === b) || (ALIAS[b] && ALIAS[b] === a);
+  }
+
+  // ---------- apply aggregates to charts ----------
+  function applyAggToCharts(agg, selectedCat="All") {
+    charts.revLine.data.labels = agg.months;
+    charts.revLine.data.datasets[0].data = agg.revByMonth; charts.revLine.update();
+
+    charts.qtyLine.data.labels = agg.months;
+    charts.qtyLine.data.datasets[0].data = agg.qtyByMonth; charts.qtyLine.update();
+
+    const h = bin(agg.prices, 500);
+    charts.priceHist.data.labels = h.labels.slice(0,30);
+    charts.priceHist.data.datasets[0].data = h.counts.slice(0,30); charts.priceHist.update();
+
+    charts.pqScatter.data.datasets[0].data = agg.pq; charts.pqScatter.update();
+    charts.prScatter.data.datasets[0].data = agg.pr; charts.prScatter.update();
+
+    charts.skuBar.data.labels = agg.topSkus.map(d=>d.id);
+    charts.skuBar.data.datasets[0].data = agg.topSkus.map(d=>d.rev); charts.skuBar.update();
+
+    if (selectedCat==="All") {
+      charts.catBar.data.labels = (DATA.catRev||[]).map(d=>d.name);
+      charts.catBar.data.datasets[0].data = (DATA.catRev||[]).map(d=>d.rev);
+    } else {
+      const total = (DATA.catRev||[]).find(d=>d.name===selectedCat)?.rev || 0;
+      charts.catBar.data.labels = [selectedCat];
+      charts.catBar.data.datasets[0].data = [total];
+    }
+    charts.catBar.update();
+  }
+
+  // ---------- KPIs ----------
+  document.getElementById('kpi-revenue').textContent = DATA.kpis.totalRevenue;
+  document.getElementById('kpi-peak').textContent    = DATA.kpis.peakMonth;
+  document.getElementById('kpi-cat').textContent     = DATA.kpis.topCat;
+  document.getElementById('kpi-forecast').textContent= DATA.kpis.forecast3mo;
+
+  // ---------- Charts (initial) ----------
+  const charts = {};
+
+  charts.revLine = new Chart(document.getElementById('revLine'), {
+    type:'line',
+    data:{ labels: DATA.months, datasets:[{ label:'Revenue', data: DATA.revenue, tension:.25 }]},
+    options:{ plugins:{legend:{display:false}}, scales:{x:{ticks:darkTicks, grid:darkGrid}, y:{ticks:darkTicks, grid:darkGrid}}}
+  });
+
+  charts.catBar = new Chart(document.getElementById('catBar'), {
+    type:'bar',
+    data:{ labels: (DATA.catRev||[]).map(d=>d.name), datasets:[{ label:'Revenue', data: (DATA.catRev||[]).map(d=>d.rev)}]},
+    options:{ plugins:{legend:{display:false}}, scales:{x:{ticks:darkTicks}, y:{ticks:darkTicks, grid:darkGrid}}}
+  });
+
+  const hist0 = bin(DATA.prices, 500);
+  charts.priceHist = new Chart(document.getElementById('priceHist'), {
+    type:'bar',
+    data:{ labels: hist0.labels.slice(0,30), datasets:[{ label:'Count', data: hist0.counts.slice(0,30)}]},
+    options:{ plugins:{legend:{display:false}}, scales:{x:{ticks:darkTicks}, y:{ticks:darkTicks, grid:darkGrid}}}
+  });
+  placeholderIfEmpty('priceHist', !(Array.isArray(DATA.prices) && DATA.prices.length), 'Add DATA.prices or DATA.rows');
+
+  charts.qtyLine = new Chart(document.getElementById('qtyLine'), {
+    type:'line',
+    data:{ labels: DATA.months, datasets:[{ label:'Qty', data: DATA.qty, tension:.25 }]},
+    options:{ plugins:{legend:{display:false}}, scales:{x:{ticks:darkTicks, grid:darkGrid}, y:{ticks:darkTicks, grid:darkGrid}}}
+  });
+
+  charts.pqScatter = new Chart(document.getElementById('pqScatter'), {
+    type:'scatter',
+    data:{ datasets:[{ label:'p vs q', data: safeArr(DATA.pq).map(d=>({x:d.p,y:d.q}))}]},
+    options:{ plugins:{legend:{display:false}}, scales:{x:{ticks:darkTicks, grid:darkGrid}, y:{ticks:darkTicks, grid:darkGrid}}}
+  });
+  placeholderIfEmpty('pqScatter', !(Array.isArray(DATA.pq) && DATA.pq.length), 'Add DATA.pq or DATA.rows');
+
+  charts.prScatter = new Chart(document.getElementById('prScatter'), {
+    type:'scatter',
+    data:{ datasets:[{ label:'p vs r', data: safeArr(DATA.pr).map(d=>({x:d.p,y:d.r}))}]},
+    options:{ plugins:{legend:{display:false}}, scales:{x:{ticks:darkTicks, grid:darkGrid}, y:{ticks:darkTicks, grid:darkGrid}}}
+  });
+  placeholderIfEmpty('prScatter', !(Array.isArray(DATA.pr) && DATA.pr.length), 'Add DATA.pr or DATA.rows');
+
+  const histLabels = DATA.months.slice();
+  const histValues = DATA.revenue.slice();
+  charts.forecastLine = new Chart(document.getElementById('forecastLine'), {
+    type:'line',
+    data:{
+      labels: histLabels.concat(DATA.forecastMonths),
+      datasets:[
+        { label:'History',  data: histValues.concat(new Array(DATA.forecastMonths.length).fill(null)), tension:.25 },
+        { label:'Forecast', data: new Array(histValues.length).fill(null).concat(DATA.forecastValues), borderDash:[6,6], tension:.25 }
+      ]
+    },
+    options:{ plugins:{legend:{labels:{color:'#a9b1c7'}}}, scales:{x:{ticks:darkTicks}, y:{ticks:darkTicks, grid:darkGrid}}}
+  });
+
+  charts.skuBar = new Chart(document.getElementById('skuBar'), {
+    type:'bar',
+    data:{ labels: DATA.topSkus.map(d=>d.id), datasets:[{ label:'Revenue', data: DATA.topSkus.map(d=>d.rev)}]},
+    options:{ plugins:{legend:{display:false}}, scales:{x:{ticks:{color:'#a9b1c7', maxRotation:45, minRotation:45}}, y:{ticks:darkTicks, grid:darkGrid}}}
+  });
+
+  // ---------- Build Category dropdown from DATA ----------
+  (function initCategoryDropdown(){
+    const catSelect = document.getElementById('catFilter');
+    const fromCatRev = Array.from(new Set((DATA.catRev || []).map(d => String(d.name))));
+    let cats = fromCatRev;
+
+    if (!cats.length && Array.isArray(DATA.rows) && DATA.rows.length){
+      cats = Array.from(new Set(DATA.rows.map(r => String(r.category))));
+    }
+    cats = cats.sort((a,b)=>a.localeCompare(b));
+
+    catSelect.innerHTML = ['<option value="All" selected>All</option>']
+      .concat(cats.map(c => `<option value="${c}">${c}</option>`))
+      .join('');
+  })();
+
+  // If row-level data exists, initialize from rows for accuracy
+  if (Array.isArray(DATA.rows) && DATA.rows.length) {
+    const aggAll = aggregateFromRows(DATA.rows);
+    applyAggToCharts(aggAll, "All");
+  }
+
+  // ---------- Actions ----------
+  document.querySelectorAll('button[data-dl]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.getAttribute('data-dl');
+      const ch = charts[id]; if(!ch) return;
+      const a = document.createElement('a');
+      a.href = ch.toBase64Image('image/png', 1.0);
+      a.download = `${id}.png`; a.click();
+    });
+  });
+
+  document.getElementById('resetBtn').onclick = ()=> location.reload();
+
+  // ---------- Filter: exact with rows, else approximate by share ----------
+  document.getElementById('catFilter').addEventListener('change', (e)=>{
+    const selected = e.target.value;
+    document.getElementById('kpi-cat').textContent = (selected==='All') ? (DATA.kpis?.topCat || '—') : selected;
+
+    if (Array.isArray(DATA.rows) && DATA.rows.length) {
+      const rows = (selected==='All')
+        ? DATA.rows
+        : DATA.rows.filter(r => matchesCategory(r.category, selected));
+      const agg = aggregateFromRows(rows);
+      applyAggToCharts(agg, selected);
+    } else {
+      const aggApprox = (selected==='All')
+        ? {
+            months: DATA.months.slice(),
+            revByMonth: DATA.revenue.slice(),
+            qtyByMonth: DATA.qty.slice(),
+            prices: DATA.prices || [],
+            pq: (DATA.pq || []).map(d=>({x:d.p,y:d.q})),
+            pr: (DATA.pr || []).map(d=>({x:d.p,y:d.r})),
+            topSkus: DATA.topSkus || []
+          }
+        : aggregateApproxByShare(selected);
+      applyAggToCharts(aggApprox, selected);
+    }
+  });
+</script>
+
+</body>
+</html>
